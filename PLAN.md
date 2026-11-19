@@ -6,7 +6,7 @@ Legend: **(owner)** = written or decided by the project owner by hand.
 
 ## Phase 0: Setup
 
-- [ ] Repo scaffold: folders, `.gitignore` (with `data/`), `requirements.txt`
+- [x] Repo scaffold: folders, `.gitignore` (with `data/`), `requirements.txt`
 - [ ] GCP project + BigQuery datasets `raw`, `staging`, `marts`
 - [ ] dbt project init: `dbt_project.yml` with var `fx_brl_per_usd: 3.44`, connection profile
 - [ ] Download Olist data with Kaggle into `data/`
