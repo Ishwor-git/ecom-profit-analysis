@@ -1,0 +1,27 @@
+# Raw and simulated data (downloaded / generated, never committed)
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+dbt/.user.yml
+logs/
+
+# Secrets and credentials
+profiles.yml
+.env
+kaggle.json
+*-key.json
+service-account*.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

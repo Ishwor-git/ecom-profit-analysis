@@ -1,0 +1,13 @@
+# Simulation and loading
+pandas
+numpy
+pyyaml
+
+# BigQuery
+google-cloud-bigquery
+
+# Transformations
+dbt-bigquery
+
+# Data download
+kaggle
