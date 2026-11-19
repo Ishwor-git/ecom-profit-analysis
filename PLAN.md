@@ -1,0 +1,79 @@
+# Project Plan
+
+Phased roadmap for the Ecom Profit & Attribution Dashboard. Each checkbox is one request-sized task. Rules and definitions live in [CLAUDE.md](CLAUDE.md).
+
+Legend: **(owner)** = written or decided by the project owner by hand.
+
+## Phase 0: Setup
+
+- [ ] Repo scaffold: folders, `.gitignore` (with `data/`), `requirements.txt`
+- [ ] GCP project + BigQuery datasets `raw`, `staging`, `marts`
+- [ ] dbt project init: `dbt_project.yml` with var `fx_brl_per_usd: 3.44`, connection profile
+- [ ] Download Olist data with Kaggle into `data/`
+
+**Done when:** `dbt debug` passes and the Olist CSVs are in `data/`.
+
+## Phase 1: Simulation assumptions
+
+- [ ] Write `simulation/config.yaml` with all draft defaults from CLAUDE.md
+- [ ] **(owner)** Confirm or change every value
+
+**Done when:** `config.yaml` is confirmed and committed.
+
+## Phase 2: Simulation (`simulation/simulate.py`, seed 42)
+
+- [ ] product_costs
+- [ ] fee_rules
+- [ ] shipping_costs
+- [ ] order_channel
+- [ ] returns (depends on reviews and order status)
+- [ ] ad_spend_daily (depends on order_channel)
+
+**Done when:** re-running the script produces identical CSVs in `data/simulated/`.
+
+## Phase 3: Load to BigQuery
+
+- [ ] `simulation/load_to_bq.py`: load Olist + simulated CSVs into `raw`
+
+**Done when:** all tables are in `raw` with the expected row counts.
+
+## Phase 4: Staging models (dbt)
+
+Each model ships with its tests and a `dbt build --select <model>+` run.
+
+- [ ] Sources definition
+- [ ] stg_orders
+- [ ] stg_order_items
+- [ ] stg_payments
+- [ ] stg_ad_spend
+
+**Done when:** all staging tests pass (`unique` + `not_null` keys, `accepted_values` on status).
+
+## Phase 5: Marts (dbt)
+
+- [ ] **(owner)** fct_order_profit
+- [ ] **(owner)** fct_product_profit
+- [ ] **(owner)** fct_channel_daily
+- [ ] **(owner)** fct_daily_summary
+- [ ] Singular test: sum of `fct_daily_summary.revenue` = sum of `fct_order_profit.gross_revenue`
+- [ ] Singular test: no order appears in more than one channel
+- [ ] `accepted_values` test on channel
+
+**Done when:** a full `dbt build` is green.
+
+## Phase 6: Dashboard (Looker Studio, built by hand)
+
+- [ ] **(owner)** Overview page
+- [ ] **(owner)** Products page
+- [ ] **(owner)** Channels page
+- [ ] **(owner)** About page (including the marketplace-as-one-store framing)
+- [ ] **(owner)** Footer on every page; chart titles state the finding
+
+**Done when:** each of the 5 questions in the README is answered on a page.
+
+## Phase 7: Write-up
+
+- [ ] Fill in the README Findings section, marking each finding as based on real or simulated inputs
+- [ ] Add the dashboard link and screenshots to the README
+
+**Done when:** the README reads as a finished case study.
