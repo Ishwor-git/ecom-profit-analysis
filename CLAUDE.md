@@ -47,8 +47,10 @@ The dashboard must answer:
 
 ## BigQuery
 
-- Datasets: `raw`, `staging`, `marts`.
+- Datasets: `raw`, `staging`, `marts`, all in location `US`.
 - Looker Studio connects to `marts` only.
+- Runs in **BigQuery sandbox** (no billing). Tables expire after 60 days; rebuild with `load_to_bq.py` + `dbt build`.
+- Sandbox limits: no DML (`INSERT`/`UPDATE`/`DELETE`/`MERGE`) and no streaming inserts. Load data with load jobs only, and use only `table`/`view` materializations in dbt (no `incremental`).
 
 ## Olist source tables and gotchas
 
