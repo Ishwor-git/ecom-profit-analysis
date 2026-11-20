@@ -47,6 +47,7 @@ The dashboard must answer:
 
 ## BigQuery
 
+- Project ID: `ecom-profit-analysis-1331`.
 - Datasets: `raw`, `staging`, `marts`, all in location `US`.
 - Looker Studio connects to `marts` only.
 - Runs in **BigQuery sandbox** (no billing). Tables expire after 60 days; rebuild with `load_to_bq.py` + `dbt build`.
