@@ -6,8 +6,9 @@ pyyaml
 # BigQuery
 google-cloud-bigquery
 
-# Transformations
-dbt-bigquery
+# Transformations (pinned to stable 1.12; unpinned pip picks a 1.13 beta)
+dbt-core>=1.12,<1.13
+dbt-bigquery>=1.12,<1.13
 
 # Data download
 kaggle

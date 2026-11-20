@@ -1,0 +1,26 @@
+name: ecom_profit
+version: "1.0.0"
+config-version: 2
+
+profile: ecom_profit
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+target-path: target
+clean-targets: [target, dbt_packages]
+
+vars:
+  # The only place the BRL -> USD rate is defined. See CLAUDE.md "Currency".
+  fx_brl_per_usd: 3.44
+
+models:
+  ecom_profit:
+    # BigQuery sandbox: only table/view materializations (no incremental).
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
