@@ -121,6 +121,14 @@ Canceled and unavailable orders are excluded from revenue in marts but kept in s
 - Return rate = refunded orders ÷ delivered orders
 - Shipping subsidy = shipping cost − freight charged to customer
 
+### fct_order_profit decisions (owner, 2026-11-21)
+
+- **Gross revenue** = sum of item `price_usd` + `freight_usd` (not payments). Matches the simulation's platform revenue (`order_value_columns` in config.yaml).
+- **Canceled / unavailable orders** stay in `fct_order_profit` with **every money column set to 0** (revenue, discounts, COGS, shipping, fees, refunds, margin); not filtered out.
+- **Refunds** = `refund_share` × product value only (sum of item `price_usd`, no freight).
+- **Payment fees** = `paid_usd` × `pct_fee` + `fixed_fee_usd`, only when `paid_usd > 0`.
+- **New customer** = the customer's first non-canceled order by `purchased_at` (per `customer_unique_id`). Canceled orders are never a first order.
+
 ## Commands
 
 ```
