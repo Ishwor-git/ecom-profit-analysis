@@ -98,3 +98,30 @@ models:
         description: "spend ÷ new_customers."
       - name: break_even_roas
         description: "revenue ÷ contribution_margin: the true ROAS needed to cover costs. Null if margin <= 0."
+
+  - name: fct_daily_summary
+    description: >
+      One row per day (every day in the range). Store-wide revenue, ad spend,
+      contribution margin and profit after ads. Ad spend and most costs are SIMULATED.
+    columns:
+      - name: date
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: revenue
+        description: "Gross revenue (price + freight); equals fct_order_profit.gross_revenue in total."
+        data_tests:
+          - not_null
+      - name: ad_spend
+        data_tests:
+          - not_null
+      - name: contribution_margin
+        data_tests:
+          - not_null
+      - name: profit_after_ads
+        description: "contribution_margin − ad_spend."
+        data_tests:
+          - not_null
+      - name: mer
+        description: "revenue ÷ ad_spend. Null when no spend. Re-aggregate from the parts."
