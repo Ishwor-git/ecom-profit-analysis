@@ -173,3 +173,15 @@ models:
           - accepted_values:
               arguments:
                 values: [Meta, Google, TikTok, Email, Organic]
+
+  - name: stg_fee_rules
+    description: "SIMULATED. Single row: payment fee rule. No primary key; row count tested in tests/."
+    columns:
+      - name: pct_fee
+        description: "Share of the non-voucher amount paid (0.029 = 2.9%)."
+        data_tests:
+          - not_null
+      - name: fixed_fee_usd
+        description: "Fixed fee per order, USD."
+        data_tests:
+          - not_null
