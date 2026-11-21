@@ -42,6 +42,20 @@ def simulate_product_costs(config, rng):
     return products
 
 
+def simulate_fee_rules(config):
+    """Payment fee rule, copied from config. No randomness.
+
+    Grain: single row.
+    Columns: pct_fee, fixed_fee_usd
+    Applied in dbt: once per order, on the non-voucher amount paid.
+    """
+    cfg = config["fee_rules"]
+    return pd.DataFrame([{
+        "pct_fee": cfg["pct_fee"],
+        "fixed_fee_usd": cfg["fixed_fee_usd"],
+    }])
+
+
 def main():
     config = load_config()
     rng = np.random.default_rng(config["seed"])
@@ -53,6 +67,10 @@ def main():
         f"product_costs: {len(product_costs):,} products, "
         f"{product_costs['product_category_name'].nunique()} categories"
     )
+
+    fee_rules = simulate_fee_rules(config)
+    fee_rules.to_csv(OUT / "fee_rules.csv", index=False)
+    print(f"fee_rules: {len(fee_rules)} row")
 
 
 if __name__ == "__main__":
