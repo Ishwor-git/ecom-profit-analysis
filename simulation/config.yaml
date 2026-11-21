@@ -1,8 +1,12 @@
 # Every assumption used by simulation/simulate.py lives here.
 # The code reads these values; it must never hard-code its own.
 #
-# STATUS: DRAFT DEFAULTS from CLAUDE.md, not yet confirmed by the owner.
-# `null` + TODO = not specified anywhere yet; must be decided before Phase 2.
+# STATUS: values from CLAUDE.md, plus gaps filled by Claude on 2026-11-21
+# (owner delegated the choice). Every Claude-chosen value is marked
+# "CHOSEN:" with its reason. All were picked for realism before any profit
+# was computed, not to produce a particular result.
+#
+# Random draws are uniform (every value in a min-max range equally likely).
 
 # Random seed: makes the "random" numbers identical on every run,
 # so the simulated tables are reproducible.
@@ -44,8 +48,12 @@ shipping_costs:
 # Each category gets a base refund rate drawn between min and max.
 # Orders with a bad review are more likely to be refunded.
 # Only delivered orders can be refunded; a refund is the full order value.
+# The multiplier applies to the ODDS, p/(1-p), not the probability directly.
 # ---------------------------------------------------------------------------
 returns:
+  # CHOSEN: an order with items from several categories uses the category of
+  # its highest-priced item (ties: lowest order_item_id), the main purchase.
+  order_category_rule: highest_priced_item
   base_rate_min: 0.03
   base_rate_max: 0.08
   low_review_max_score: 2        # review score <= this counts as "bad"
@@ -74,15 +82,19 @@ ad_spend_daily:
   paid_channels: [Meta, Google, TikTok]
 
   # How much is spent per attributed order (sets the overall spend level).
-  # TODO: not in CLAUDE.md. Owner to decide.
+  # CHOSEN: average Olist order is ~$40 of products (median ~$25), so these
+  # are ~22-32% of the average order, a plausible e-commerce range.
+  # Ordering reflects typical buyer intent: search (Google) is cheapest,
+  # social feed (Meta) mid, newer short-video (TikTok) highest.
   cost_per_attributed_order_usd:
-    Meta: null
-    Google: null
-    TikTok: null
+    Meta: 11.00
+    Google: 9.00
+    TikTok: 13.00
 
-  # How noisy daily spend is around that level (e.g. 0.2 = ±20% typical).
-  # TODO: not in CLAUDE.md. Owner to decide.
-  daily_noise: null
+  # Day-to-day noise on spend: daily spend = orders × cost × noise, where
+  # noise is log-normal with this standard deviation (always > 0,
+  # centred on 1). CHOSEN: 0.2 ≈ typical ±20% daily swing.
+  daily_noise_sd: 0.2
 
   # Platform-reported conversions = true attributed orders × this factor.
   platform_overcount_factor:
@@ -91,5 +103,7 @@ ad_spend_daily:
     TikTok: 1.5
 
   # How platform-reported revenue is derived from platform conversions.
-  # TODO: not in CLAUDE.md. Owner to decide.
-  platform_revenue_method: null
+  # CHOSEN: platform conversions × that channel's true average attributed
+  # order revenue on that day, so the over-count factor is the only
+  # distortion between platform and true numbers.
+  platform_revenue_method: conversions_x_true_daily_aov

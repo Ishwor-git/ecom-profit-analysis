@@ -15,8 +15,8 @@ Legend: **(owner)** = written or decided by the project owner by hand.
 
 ## Phase 1: Simulation assumptions
 
-- [ ] Write `simulation/config.yaml` with all draft defaults from CLAUDE.md
-- [ ] **(owner)** Confirm or change every value
+- [x] Write `simulation/config.yaml` with all draft defaults from CLAUDE.md
+- [x] **(owner)** Confirm or change every value (delegated to Claude 2026-11-21; choices marked CHOSEN in the file)
 
 **Done when:** `config.yaml` is confirmed and committed.
 
