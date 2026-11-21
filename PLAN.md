@@ -43,7 +43,7 @@ Each model ships with its tests and a `dbt build --select <model>+` run.
 
 - [x] Sources definition
 - [x] stg_orders
-- [ ] stg_order_items
+- [x] stg_order_items
 - [ ] stg_payments
 - [ ] stg_ad_spend
 - [ ] stg_shipping_costs

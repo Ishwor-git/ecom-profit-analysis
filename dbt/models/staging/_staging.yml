@@ -24,3 +24,33 @@ models:
         description: "Calendar date of purchase (from order_purchase_timestamp)."
         data_tests:
           - not_null
+
+  - name: stg_order_items
+    description: "One row per order line. Money in USD. COGS from simulated product_costs."
+    columns:
+      - name: order_item_key
+        description: "Primary key: order_id-order_item_id."
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: category
+        description: "English category; Portuguese if untranslated; 'unknown' if none."
+        data_tests:
+          - not_null
+      - name: price_usd
+        data_tests:
+          - not_null
+      - name: freight_usd
+        data_tests:
+          - not_null
+      - name: cogs_usd
+        description: "SIMULATED: price_usd × cogs_pct."
+        data_tests:
+          - not_null
