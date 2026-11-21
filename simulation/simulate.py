@@ -86,6 +86,25 @@ def simulate_shipping_costs(config, rng):
     return orders
 
 
+def simulate_order_channel(config, rng):
+    """First-touch marketing channel for every order.
+
+    Grain: one row per order (all statuses).
+    Columns: order_id, channel
+    Each order gets exactly one channel, drawn with the config's mix weights.
+    """
+    mix = config["order_channel"]["mix"]
+    channels = list(mix.keys())
+    weights = list(mix.values())
+
+    orders = (
+        pd.read_csv(DATA / "olist_orders_dataset.csv", usecols=["order_id"])
+        .sort_values("order_id", ignore_index=True)  # stable order for draws
+    )
+    orders["channel"] = rng.choice(channels, size=len(orders), p=weights)
+    return orders
+
+
 def main():
     config = load_config()
     rng = np.random.default_rng(config["seed"])
@@ -105,6 +124,10 @@ def main():
     shipping_costs = simulate_shipping_costs(config, rng)
     shipping_costs.to_csv(OUT / "shipping_costs.csv", index=False)
     print(f"shipping_costs: {len(shipping_costs):,} orders")
+
+    order_channel = simulate_order_channel(config, rng)
+    order_channel.to_csv(OUT / "order_channel.csv", index=False)
+    print(f"order_channel: {len(order_channel):,} orders")
 
 
 if __name__ == "__main__":

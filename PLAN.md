@@ -25,7 +25,7 @@ Legend: **(owner)** = written or decided by the project owner by hand.
 - [x] product_costs
 - [x] fee_rules
 - [x] shipping_costs
-- [ ] order_channel
+- [x] order_channel
 - [ ] returns (depends on reviews and order status)
 - [ ] ad_spend_daily (depends on order_channel)
 
