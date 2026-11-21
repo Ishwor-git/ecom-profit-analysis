@@ -47,7 +47,7 @@ Each model ships with its tests and a `dbt build --select <model>+` run.
 - [x] stg_payments
 - [x] stg_ad_spend
 - [x] stg_shipping_costs
-- [ ] stg_returns
+- [x] stg_returns
 - [ ] stg_order_channel
 - [ ] stg_fee_rules
 

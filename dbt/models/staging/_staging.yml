@@ -123,3 +123,34 @@ models:
         description: "What shipping really cost the store = freight × cost_factor."
         data_tests:
           - not_null
+
+  - name: stg_returns
+    description: "SIMULATED. One row per delivered order: refunded or not."
+    columns:
+      - name: order_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: main_category
+        description: "Category of the order's highest-priced item (same naming as stg_order_items)."
+        data_tests:
+          - not_null
+      - name: review_score
+        description: "Latest review score; null if the order has no review."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: is_refunded
+        data_tests:
+          - not_null
+      - name: refund_share
+        description: "Share of the order refunded (1.0 = full, 0 = none)."
+        data_tests:
+          - not_null
