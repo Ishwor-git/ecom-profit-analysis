@@ -55,7 +55,7 @@ Each model ships with its tests and a `dbt build --select <model>+` run.
 
 ## Phase 5: Marts (dbt)
 
-- [ ] **(owner)** fct_order_profit
+- [x] **(owner)** fct_order_profit (written by Claude at owner's request, 2026-11-21)
 - [ ] **(owner)** fct_product_profit
 - [ ] **(owner)** fct_channel_daily
 - [ ] **(owner)** fct_daily_summary
