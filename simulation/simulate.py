@@ -105,6 +105,83 @@ def simulate_order_channel(config, rng):
     return orders
 
 
+def simulate_returns(config, rng):
+    """Which delivered orders were refunded.
+
+    Input grains:
+      orders   - one row per order (status)
+      items    - one row per order item (price, product)
+      products - one row per product (category)
+      reviews  - one row per review; some orders have several
+    Output grain: one row per delivered order.
+    Columns: order_id, main_category, review_score, refund_probability,
+             is_refunded, refund_share
+
+    Refund amount is NOT computed here: dbt applies refund_share to the
+    order's revenue, so all money logic stays in one place.
+    """
+    cfg = config["returns"]
+
+    # 1. Eligible orders only (delivered), sorted for stable draws.
+    orders = pd.read_csv(
+        DATA / "olist_orders_dataset.csv", usecols=["order_id", "order_status"]
+    )
+    orders = (
+        orders[orders["order_status"].isin(cfg["eligible_statuses"])]
+        [["order_id"]].sort_values("order_id", ignore_index=True)
+    )
+
+    # 2. Main category per order = category of its highest-priced item
+    #    (ties: lowest order_item_id). Same "unknown" rule as product_costs.
+    items = pd.read_csv(
+        DATA / "olist_order_items_dataset.csv",
+        usecols=["order_id", "order_item_id", "product_id", "price"],
+    )
+    products = pd.read_csv(
+        DATA / "olist_products_dataset.csv",
+        usecols=["product_id", "product_category_name"],
+    )
+    products["product_category_name"] = products["product_category_name"].fillna("unknown")
+    main_item = (
+        items.sort_values(["order_id", "price", "order_item_id"], ascending=[True, False, True])
+        .drop_duplicates("order_id")  # keeps the first row per order = main item
+        .merge(products, on="product_id", how="left")
+    )
+    orders = orders.merge(
+        main_item[["order_id", "product_category_name"]], on="order_id", how="left"
+    ).rename(columns={"product_category_name": "main_category"})
+
+    # 3. Latest review per order (latest creation date, then latest answer).
+    reviews = pd.read_csv(
+        DATA / "olist_order_reviews_dataset.csv",
+        usecols=["order_id", "review_score", "review_creation_date", "review_answer_timestamp"],
+    )
+    latest_review = (
+        reviews.sort_values(["order_id", "review_creation_date", "review_answer_timestamp"])
+        .drop_duplicates("order_id", keep="last")
+    )
+    orders = orders.merge(
+        latest_review[["order_id", "review_score"]], on="order_id", how="left"
+    )
+    orders["review_score"] = orders["review_score"].astype("Int64")  # whole numbers, blank if none
+
+    # 4. One base refund rate per category (sorted for stable draws).
+    categories = sorted(orders["main_category"].unique())
+    base_rates = rng.uniform(cfg["base_rate_min"], cfg["base_rate_max"], size=len(categories))
+    base_p = orders["main_category"].map(dict(zip(categories, base_rates)))
+
+    # 5. Bad review -> multiply the ODDS, then convert back to a probability.
+    is_bad = (orders["review_score"] <= cfg["low_review_max_score"]).fillna(False)
+    odds = base_p / (1 - base_p)
+    odds = odds.where(~is_bad, odds * cfg["low_review_odds_multiplier"])
+    orders["refund_probability"] = (odds / (1 + odds)).round(4)
+
+    # 6. Draw: refunded if a uniform 0-1 number falls below the probability.
+    orders["is_refunded"] = rng.random(len(orders)) < orders["refund_probability"]
+    orders["refund_share"] = orders["is_refunded"] * cfg["refund_share"]
+    return orders
+
+
 def main():
     config = load_config()
     rng = np.random.default_rng(config["seed"])
@@ -128,6 +205,10 @@ def main():
     order_channel = simulate_order_channel(config, rng)
     order_channel.to_csv(OUT / "order_channel.csv", index=False)
     print(f"order_channel: {len(order_channel):,} orders")
+
+    returns = simulate_returns(config, rng)
+    returns.to_csv(OUT / "returns.csv", index=False)
+    print(f"returns: {len(returns):,} delivered orders, {returns['is_refunded'].sum():,} refunded")
 
 
 if __name__ == "__main__":
