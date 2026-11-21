@@ -27,7 +27,7 @@ Legend: **(owner)** = written or decided by the project owner by hand.
 - [x] shipping_costs
 - [x] order_channel
 - [x] returns (depends on reviews and order status)
-- [ ] ad_spend_daily (depends on order_channel)
+- [x] ad_spend_daily (depends on order_channel)
 
 **Done when:** re-running the script produces identical CSVs in `data/simulated/`.
 

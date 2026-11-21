@@ -182,6 +182,73 @@ def simulate_returns(config, rng):
     return orders
 
 
+def simulate_ad_spend_daily(config, rng, order_channel):
+    """Daily ad spend and platform-reported results per paid channel.
+
+    Input grains:
+      order_channel - one row per order (simulated above)
+      orders        - one row per order (status, purchase time)
+      items         - one row per order item (price, freight)
+    Output grain: one row per paid channel × calendar day (full date range,
+      zero rows filled in for days without orders).
+    Columns: date, channel, true_orders, spend_usd, platform_conversions,
+             platform_revenue_brl
+
+    Currencies: spend is USD (from config); platform revenue is BRL (from
+    Olist order values) and is converted once, in dbt staging.
+    """
+    cfg = config["ad_spend_daily"]
+    channels = cfg["paid_channels"]
+
+    # 1. Value of each order = sum of the chosen item columns (order level).
+    items = pd.read_csv(
+        DATA / "olist_order_items_dataset.csv",
+        usecols=["order_id", *cfg["order_value_columns"]],
+    )
+    items["order_value_brl"] = items[cfg["order_value_columns"]].sum(axis=1)
+    order_value = items.groupby("order_id", as_index=False)["order_value_brl"].sum()
+
+    # 2. Counted orders on paid channels, with their purchase date.
+    orders = pd.read_csv(
+        DATA / "olist_orders_dataset.csv",
+        usecols=["order_id", "order_status", "order_purchase_timestamp"],
+        parse_dates=["order_purchase_timestamp"],
+    )
+    orders["date"] = orders["order_purchase_timestamp"].dt.normalize()
+    counted = (
+        orders[~orders["order_status"].isin(cfg["excluded_statuses"])]
+        .merge(order_channel, on="order_id")
+        .merge(order_value, on="order_id", how="left")
+    )
+    counted = counted[counted["channel"].isin(channels)]
+
+    # 3. True daily results per channel.
+    daily = counted.groupby(["channel", "date"]).agg(
+        true_orders=("order_id", "count"),
+        true_revenue_brl=("order_value_brl", "sum"),
+    )
+
+    # 4. Full grid: every paid channel × every day in the range, zeros filled.
+    all_days = pd.date_range(orders["date"].min(), orders["date"].max(), freq="D")
+    grid = pd.MultiIndex.from_product([channels, all_days], names=["channel", "date"])
+    daily = daily.reindex(grid, fill_value=0).reset_index()  # sorted: channel, date
+
+    # 5. Spend = true orders × cost per order × log-normal noise (median 1).
+    cost = daily["channel"].map(cfg["cost_per_attributed_order_usd"])
+    noise = rng.lognormal(mean=0.0, sigma=cfg["daily_noise_sd"], size=len(daily))
+    daily["spend_usd"] = (daily["true_orders"] * cost * noise).round(2)
+
+    # 6. Platforms over-count conversions; revenue = their conversions × true AOV.
+    factor = daily["channel"].map(cfg["platform_overcount_factor"])
+    daily["platform_conversions"] = (daily["true_orders"] * factor).round(2)
+    true_aov = (daily["true_revenue_brl"] / daily["true_orders"]).fillna(0)  # 0/0 -> 0
+    daily["platform_revenue_brl"] = (daily["platform_conversions"] * true_aov).round(2)
+
+    daily["date"] = daily["date"].dt.date
+    return daily[["date", "channel", "true_orders", "spend_usd",
+                  "platform_conversions", "platform_revenue_brl"]]
+
+
 def main():
     config = load_config()
     rng = np.random.default_rng(config["seed"])
@@ -209,6 +276,10 @@ def main():
     returns = simulate_returns(config, rng)
     returns.to_csv(OUT / "returns.csv", index=False)
     print(f"returns: {len(returns):,} delivered orders, {returns['is_refunded'].sum():,} refunded")
+
+    ad_spend_daily = simulate_ad_spend_daily(config, rng, order_channel)
+    ad_spend_daily.to_csv(OUT / "ad_spend_daily.csv", index=False)
+    print(f"ad_spend_daily: {len(ad_spend_daily):,} channel-days")
 
 
 if __name__ == "__main__":

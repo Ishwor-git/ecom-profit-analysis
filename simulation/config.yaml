@@ -81,6 +81,17 @@ order_channel:
 ad_spend_daily:
   paid_channels: [Meta, Google, TikTok]
 
+  # Which orders count as "true attributed orders" for spend and conversions.
+  # Matches CLAUDE.md: canceled/unavailable orders are excluded from revenue
+  # in the marts, so the dbt "true" numbers line up with these.
+  excluded_statuses: [canceled, unavailable]
+
+  # Order value used for "true average order value" (platform revenue).
+  # CHOSEN: item price + freight = what the customer was charged (BRL).
+  # Must match the owner's gross_revenue definition in fct_order_profit;
+  # change here if that definition differs.
+  order_value_columns: [price, freight_value]
+
   # How much is spent per attributed order (sets the overall spend level).
   # CHOSEN: average Olist order is ~$40 of products (median ~$25), so these
   # are ~22-32% of the average order, a plausible e-commerce range.
@@ -93,7 +104,7 @@ ad_spend_daily:
 
   # Day-to-day noise on spend: daily spend = orders × cost × noise, where
   # noise is log-normal with this standard deviation (always > 0,
-  # centred on 1). CHOSEN: 0.2 ≈ typical ±20% daily swing.
+  # median 1). CHOSEN: 0.2 ≈ typical ±20% daily swing.
   daily_noise_sd: 0.2
 
   # Platform-reported conversions = true attributed orders × this factor.
