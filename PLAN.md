@@ -22,9 +22,9 @@ Legend: **(owner)** = written or decided by the project owner by hand.
 
 ## Phase 2: Simulation (`simulation/simulate.py`, seed 42)
 
-- [ ] product_costs
-- [ ] fee_rules
-- [ ] shipping_costs
+- [x] product_costs
+- [x] fee_rules
+- [x] shipping_costs
 - [ ] order_channel
 - [ ] returns (depends on reviews and order status)
 - [ ] ad_spend_daily (depends on order_channel)
