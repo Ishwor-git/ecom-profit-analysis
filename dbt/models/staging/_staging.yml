@@ -54,3 +54,26 @@ models:
         description: "SIMULATED: price_usd × cogs_pct."
         data_tests:
           - not_null
+
+  - name: stg_payments
+    description: "One row per order that has payments (1 order has none). Money in USD."
+    columns:
+      - name: order_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: paid_usd
+        description: "Real money paid (all non-voucher payments). Payment fees apply to this."
+        data_tests:
+          - not_null
+      - name: voucher_usd
+        description: "Voucher amount = discount."
+        data_tests:
+          - not_null
+      - name: total_payment_usd
+        description: "paid_usd + voucher_usd."
