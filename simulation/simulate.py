@@ -56,6 +56,36 @@ def simulate_fee_rules(config):
     }])
 
 
+def simulate_shipping_costs(config, rng):
+    """What shipping really cost the store, per order.
+
+    Input grain:  order item (olist_order_items_dataset)
+    Output grain: one row per order that has items (any status)
+    Columns: order_id, freight_charged_brl, cost_factor, shipping_cost_brl
+
+    Money stays in BRL: conversion to USD happens once, in dbt staging.
+    Orders with free freight (0) get shipping cost 0, per the formula.
+    """
+    cfg = config["shipping_costs"]
+
+    items = pd.read_csv(
+        DATA / "olist_order_items_dataset.csv",
+        usecols=["order_id", "freight_value"],
+    )
+    # Sum to order level first: one parcel, one shipping cost per order.
+    # groupby sorts by order_id, so draws line up the same way every run.
+    orders = (
+        items.groupby("order_id", as_index=False)["freight_value"].sum()
+        .rename(columns={"freight_value": "freight_charged_brl"})
+    )
+
+    orders["cost_factor"] = rng.uniform(
+        cfg["cost_factor_min"], cfg["cost_factor_max"], size=len(orders)
+    ).round(4)
+    orders["shipping_cost_brl"] = (orders["freight_charged_brl"] * orders["cost_factor"]).round(2)
+    return orders
+
+
 def main():
     config = load_config()
     rng = np.random.default_rng(config["seed"])
@@ -71,6 +101,10 @@ def main():
     fee_rules = simulate_fee_rules(config)
     fee_rules.to_csv(OUT / "fee_rules.csv", index=False)
     print(f"fee_rules: {len(fee_rules)} row")
+
+    shipping_costs = simulate_shipping_costs(config, rng)
+    shipping_costs.to_csv(OUT / "shipping_costs.csv", index=False)
+    print(f"shipping_costs: {len(shipping_costs):,} orders")
 
 
 if __name__ == "__main__":
