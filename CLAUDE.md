@@ -95,7 +95,7 @@ Do not tune parameters to produce a particular result. Findings must come from t
 | staging | stg_order_channel | order | order_id, channel |
 | staging | stg_fee_rules | single row | pct_fee, fixed_fee_usd |
 | marts | fct_order_profit | order | gross_revenue, discounts, cogs, shipping_cost, payment_fees, refunds, contribution_margin, channel, is_new_customer |
-| marts | fct_product_profit | product × month | units, revenue, cogs, refunds, shipping_subsidy, profit, margin_pct, return_rate |
+| marts | fct_product_profit | category × month | units, revenue, cogs, refunds, shipping_subsidy, profit, margin_pct, return_rate |
 | marts | fct_channel_daily | channel × day | spend, orders, new_customers, revenue, contribution_margin, true_roas, platform_roas, profit_roas, cac |
 | marts | fct_daily_summary | day | revenue, ad_spend, contribution_margin, profit_after_ads, mer |
 
@@ -128,6 +128,15 @@ Canceled and unavailable orders are excluded from revenue in marts but kept in s
 - **Refunds** = `refund_share` × product value only (sum of item `price_usd`, no freight).
 - **Payment fees** = `paid_usd` × `pct_fee` + `fixed_fee_usd`, only when `paid_usd > 0`.
 - **New customer** = the customer's first non-canceled order by `purchased_at` (per `customer_unique_id`). Canceled orders are never a first order.
+
+### fct_product_profit decisions (owner, 2026-11-21)
+
+- **Grain** = category × month (not product_id). Category = each line's own category from `stg_order_items`; month = month of `order_date`.
+- **Revenue** = product revenue (sum of line `price_usd`).
+- **Profit** = revenue − COGS − refunds − shipping subsidy − allocated discounts − allocated payment fees, so category profit sums to total contribution margin.
+  - Exact per line: refund = `refund_share` × line price; shipping cost = line freight × the order's `cost_factor`.
+  - Allocated: discounts and payment fees split across an order's lines by each line's share of the order's product price.
+- **Ratios** also store their parts (e.g. delivered/refunded units) so Looker Studio can re-aggregate correctly.
 
 ## Commands
 
