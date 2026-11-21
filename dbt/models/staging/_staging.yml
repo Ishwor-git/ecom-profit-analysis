@@ -77,3 +77,28 @@ models:
           - not_null
       - name: total_payment_usd
         description: "paid_usd + voucher_usd."
+
+  - name: stg_ad_spend
+    description: "SIMULATED. One row per paid channel × day. Money in USD."
+    columns:
+      - name: ad_spend_key
+        description: "Primary key: channel-date."
+        data_tests:
+          - unique
+          - not_null
+      - name: date
+        data_tests:
+          - not_null
+      - name: channel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Meta, Google, TikTok]
+      - name: spend_usd
+        data_tests:
+          - not_null
+      - name: platform_conversions
+        description: "What the platform claims (over-counts true orders)."
+      - name: platform_revenue_usd
+        description: "What the platform claims as revenue, converted to USD."
