@@ -9,7 +9,7 @@ Legend: **(owner)** = written or decided by the project owner by hand.
 - [x] Repo scaffold: folders, `.gitignore` (with `data/`), `requirements.txt`
 - [x] GCP project + BigQuery datasets `raw`, `staging`, `marts`
 - [x] dbt project init: `dbt_project.yml` with var `fx_brl_per_usd: 3.44`, connection profile
-- [ ] Download Olist data with Kaggle into `data/`
+- [x] Download Olist data with Kaggle into `data/`
 
 **Done when:** `dbt debug` passes and the Olist CSVs are in `data/`.
 
