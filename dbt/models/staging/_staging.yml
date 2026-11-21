@@ -154,3 +154,22 @@ models:
         description: "Share of the order refunded (1.0 = full, 0 = none)."
         data_tests:
           - not_null
+
+  - name: stg_order_channel
+    description: "SIMULATED. One row per order: first-touch marketing channel."
+    columns:
+      - name: order_id
+        description: "Primary key. Unique = no order in more than one channel."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: channel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Meta, Google, TikTok, Email, Organic]
