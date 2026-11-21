@@ -1,0 +1,95 @@
+# Every assumption used by simulation/simulate.py lives here.
+# The code reads these values; it must never hard-code its own.
+#
+# STATUS: DRAFT DEFAULTS from CLAUDE.md, not yet confirmed by the owner.
+# `null` + TODO = not specified anywhere yet; must be decided before Phase 2.
+
+# Random seed: makes the "random" numbers identical on every run,
+# so the simulated tables are reproducible.
+seed: 42
+
+# Money values in this file are in USD (the project's reporting currency).
+
+# ---------------------------------------------------------------------------
+# product_costs: one row per product
+# Each product category gets one COGS % (cost of goods ÷ price), drawn at
+# random between min and max. Every product in a category shares that %.
+# Products with no category use the category "unknown".
+# ---------------------------------------------------------------------------
+product_costs:
+  cogs_pct_min: 0.35
+  cogs_pct_max: 0.65
+
+# ---------------------------------------------------------------------------
+# fee_rules: single row
+# Payment processor fee, charged once per order, on the non-voucher part
+# of the payment only (vouchers are discounts, not card payments).
+# ---------------------------------------------------------------------------
+fee_rules:
+  pct_fee: 0.029        # 2.9% of the non-voucher amount paid
+  fixed_fee_usd: 0.30   # plus $0.30 per order
+
+# ---------------------------------------------------------------------------
+# shipping_costs: one row per order
+# What shipping really cost the store = freight charged to the customer ×
+# a random factor. Factor > 1 means the store paid more than it charged
+# (it subsidised shipping).
+# ---------------------------------------------------------------------------
+shipping_costs:
+  cost_factor_min: 1.0
+  cost_factor_max: 1.4
+
+# ---------------------------------------------------------------------------
+# returns: one row per order
+# Each category gets a base refund rate drawn between min and max.
+# Orders with a bad review are more likely to be refunded.
+# Only delivered orders can be refunded; a refund is the full order value.
+# ---------------------------------------------------------------------------
+returns:
+  base_rate_min: 0.03
+  base_rate_max: 0.08
+  low_review_max_score: 2        # review score <= this counts as "bad"
+  low_review_odds_multiplier: 3  # ×3 odds of a refund for bad reviews
+  eligible_statuses: [delivered]
+  refund_share: 1.0              # 1.0 = full refund
+
+# ---------------------------------------------------------------------------
+# order_channel: one row per order
+# First-touch marketing channel each order is assigned to. Shares sum to 1.
+# ---------------------------------------------------------------------------
+order_channel:
+  mix:
+    Meta: 0.30
+    Google: 0.25
+    TikTok: 0.10
+    Email: 0.15
+    Organic: 0.20
+
+# ---------------------------------------------------------------------------
+# ad_spend_daily: one row per paid channel per day
+# Spend follows each channel's daily attributed orders, plus random noise.
+# Platforms over-report conversions by a per-channel factor.
+# ---------------------------------------------------------------------------
+ad_spend_daily:
+  paid_channels: [Meta, Google, TikTok]
+
+  # How much is spent per attributed order (sets the overall spend level).
+  # TODO: not in CLAUDE.md. Owner to decide.
+  cost_per_attributed_order_usd:
+    Meta: null
+    Google: null
+    TikTok: null
+
+  # How noisy daily spend is around that level (e.g. 0.2 = ±20% typical).
+  # TODO: not in CLAUDE.md. Owner to decide.
+  daily_noise: null
+
+  # Platform-reported conversions = true attributed orders × this factor.
+  platform_overcount_factor:
+    Meta: 1.5
+    Google: 1.2
+    TikTok: 1.5
+
+  # How platform-reported revenue is derived from platform conversions.
+  # TODO: not in CLAUDE.md. Owner to decide.
+  platform_revenue_method: null
