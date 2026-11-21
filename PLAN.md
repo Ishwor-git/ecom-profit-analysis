@@ -33,7 +33,7 @@ Legend: **(owner)** = written or decided by the project owner by hand.
 
 ## Phase 3: Load to BigQuery
 
-- [ ] `simulation/load_to_bq.py`: load Olist + simulated CSVs into `raw`
+- [x] `simulation/load_to_bq.py`: load Olist + simulated CSVs into `raw`
 
 **Done when:** all tables are in `raw` with the expected row counts.
 
