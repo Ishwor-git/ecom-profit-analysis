@@ -1,0 +1,40 @@
+version: 2
+
+# Tables dbt reads but does not build. Loaded by simulation/load_to_bq.py
+# into BigQuery `raw` (project/location come from profiles.yml).
+# Money in these tables is BRL unless the column name says _usd.
+
+sources:
+  - name: raw
+    schema: raw   # BigQuery dataset
+    description: "Untouched copies of the CSVs: Olist (real) and simulate.py (simulated)."
+    tables:
+      # --- Olist (real) -----------------------------------------------------
+      - name: olist_orders_dataset
+        description: "One row per order. customer_id is per order, not per person."
+      - name: olist_customers_dataset
+        description: "One row per customer_id; maps to customer_unique_id (the real person)."
+      - name: olist_order_items_dataset
+        description: "One row per order line (order_item_id = 1..n). price and freight_value in BRL."
+      - name: olist_order_payments_dataset
+        description: "One row per payment; several per order possible. payment_type 'voucher' = discount."
+      - name: olist_order_reviews_dataset
+        description: "One row per review; some orders have several (keep the latest)."
+      - name: olist_products_dataset
+        description: "One row per product. Category in Portuguese; some null."
+      - name: product_category_name_translation
+        description: "Portuguese -> English category names. Not every category is listed."
+
+      # --- Simulated (simulation/simulate.py, seed 42) ---------------------
+      - name: product_costs
+        description: "SIMULATED. One row per product: cogs_pct (share of price)."
+      - name: fee_rules
+        description: "SIMULATED. Single row: payment fee pct + fixed USD per order."
+      - name: shipping_costs
+        description: "SIMULATED. One row per order with items: true shipping cost (BRL)."
+      - name: order_channel
+        description: "SIMULATED. One row per order: first-touch channel."
+      - name: returns
+        description: "SIMULATED. One row per delivered order: is_refunded, refund_share."
+      - name: ad_spend_daily
+        description: "SIMULATED. One row per paid channel × day: spend (USD), platform-reported results (BRL)."

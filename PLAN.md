@@ -41,7 +41,7 @@ Legend: **(owner)** = written or decided by the project owner by hand.
 
 Each model ships with its tests and a `dbt build --select <model>+` run.
 
-- [ ] Sources definition
+- [x] Sources definition
 - [ ] stg_orders
 - [ ] stg_order_items
 - [ ] stg_payments
