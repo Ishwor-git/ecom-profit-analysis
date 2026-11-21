@@ -65,8 +65,8 @@ fee_rules as (
 
 first_orders as (
 
-    -- Each customer's first NON-canceled order (by purchase time).
-    -- Canceled orders are never a first order.
+    -- Each customer's first order WITH A SALE (by purchase time):
+    -- not canceled and has items. Other orders are never a first order.
     select order_id
     from (
         select
@@ -77,6 +77,7 @@ first_orders as (
             ) as order_number
         from orders
         where not is_canceled
+          and order_id in (select order_id from items)
     )
     where order_number = 1
 

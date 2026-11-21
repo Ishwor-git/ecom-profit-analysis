@@ -128,7 +128,7 @@ Canceled and unavailable orders are excluded from revenue in marts but kept in s
 - **Orders with no items** (not canceled, but no products: 8 orders) are treated the same way: every money column 0. Flag `has_sale` = not canceled and has items.
 - **Refunds** = `refund_share` × product value only (sum of item `price_usd`, no freight).
 - **Payment fees** = `paid_usd` × `pct_fee` + `fixed_fee_usd`, only when `paid_usd > 0`.
-- **New customer** = the customer's first non-canceled order by `purchased_at` (per `customer_unique_id`). Canceled orders are never a first order.
+- **New customer** = the customer's first order **with a sale** (`has_sale`: not canceled and has items) by `purchased_at`, per `customer_unique_id`. Canceled and itemless orders are never a first order.
 
 ### fct_product_profit decisions (owner, 2026-11-21)
 

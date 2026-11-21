@@ -24,7 +24,7 @@ models:
               arguments:
                 values: [Meta, Google, TikTok, Email, Organic]
       - name: is_new_customer
-        description: "True for the customer's first non-canceled order."
+        description: "True for the customer's first order with a sale (not canceled, has items)."
         data_tests:
           - not_null
       - name: gross_revenue
