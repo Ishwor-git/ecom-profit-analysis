@@ -35,3 +35,32 @@ models:
         description: "gross_revenue − discounts − cogs − shipping_cost − payment_fees − refunds."
         data_tests:
           - not_null
+
+  - name: fct_product_profit
+    description: >
+      One row per category × month. Profit = revenue − COGS − refunds − shipping
+      subsidy − allocated discounts − allocated payment fees (sums to contribution
+      margin). COGS, refunds and shipping cost are SIMULATED inputs.
+    columns:
+      - name: category_month_key
+        description: "Primary key: category-YYYY-MM."
+        data_tests:
+          - unique
+          - not_null
+      - name: category
+        data_tests:
+          - not_null
+      - name: month
+        description: "First day of the order month."
+        data_tests:
+          - not_null
+      - name: units
+        description: "Order lines sold (one line = one unit), excluding canceled orders."
+      - name: delivered_units
+        description: "Denominator of return_rate."
+      - name: refunded_units
+        description: "Numerator of return_rate."
+      - name: margin_pct
+        description: "profit ÷ revenue. Re-aggregate as sum(profit) ÷ sum(revenue), not avg(margin_pct)."
+      - name: return_rate
+        description: "refunded_units ÷ delivered_units. Re-aggregate from the parts, not by averaging."
