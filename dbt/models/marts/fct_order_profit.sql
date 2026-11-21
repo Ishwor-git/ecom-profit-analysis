@@ -9,7 +9,8 @@
 --   output             : one row per order (all statuses; canceled = all money 0)
 --
 -- Owner decisions (CLAUDE.md, "fct_order_profit decisions"):
---   gross revenue = price + freight; canceled/unavailable = every money column 0;
+--   gross revenue = price + freight; canceled/unavailable orders AND orders
+--   with no items = every money column 0 (no products, so no sale);
 --   refunds = refund_share × product value (price only); payment fee only when
 --   paid > 0; new customer = first NON-canceled order per customer_unique_id.
 
@@ -81,32 +82,47 @@ first_orders as (
 
 ),
 
+flagged as (
+
+    -- has_sale = false for canceled/unavailable orders and orders with no items.
+    -- Every money column is zeroed for these (owner rule).
+    select
+        orders.*,
+        items.order_id is not null                          as has_items,
+        not orders.is_canceled and items.order_id is not null as has_sale
+    from orders
+    left join items on orders.order_id = items.order_id
+
+),
+
 joined as (
 
     -- One row per order. Every join here is 1:1 (or the single fee row).
-    -- Money inputs are zeroed ONCE here for canceled orders, and blanks
-    -- (no items / payment / shipping / return row) become 0.
+    -- Money inputs are zeroed ONCE here when there is no sale, and blanks
+    -- (no payment / shipping / return row) become 0.
     select
         orders.order_id,
         orders.order_date,
         orders.customer_unique_id,
         orders.status,
         orders.is_canceled,
+        orders.has_items,
+        orders.has_sale,
         channels.channel,
         first_orders.order_id is not null as is_new_customer,
 
-        case when orders.is_canceled then 0 else coalesce(items.price_usd, 0) end              as price_usd,
-        case when orders.is_canceled then 0 else coalesce(items.freight_usd, 0) end            as freight_usd,
-        case when orders.is_canceled then 0 else coalesce(items.cogs_usd, 0) end               as cogs_usd,
-        case when orders.is_canceled then 0 else coalesce(payments.voucher_usd, 0) end         as voucher_usd,
-        case when orders.is_canceled then 0 else coalesce(payments.paid_usd, 0) end            as paid_usd,
-        case when orders.is_canceled then 0 else coalesce(shipping.shipping_cost_usd, 0) end   as shipping_cost_usd,
-        case when orders.is_canceled then 0 else coalesce(returns.refund_share, 0) end         as refund_share,
+        case when not orders.has_sale then 0 else coalesce(items.price_usd, 0) end              as price_usd,
+        case when not orders.has_sale then 0 else coalesce(items.freight_usd, 0) end            as freight_usd,
+        case when not orders.has_sale then 0 else coalesce(items.cogs_usd, 0) end               as cogs_usd,
+        case when not orders.has_sale then 0 else coalesce(payments.voucher_usd, 0) end         as voucher_usd,
+        case when not orders.has_sale then 0 else coalesce(payments.paid_usd, 0) end            as paid_usd,
+        case when not orders.has_sale then 0 else coalesce(shipping.shipping_cost_usd, 0) end   as shipping_cost_usd,
+        case when not orders.has_sale then 0 else coalesce(returns.refund_share, 0) end         as refund_share,
 
         fee_rules.pct_fee,
         fee_rules.fixed_fee_usd
 
-    from orders
+    from flagged as orders
     left join items        on orders.order_id = items.order_id
     left join payments     on orders.order_id = payments.order_id
     left join shipping     on orders.order_id = shipping.order_id
@@ -126,6 +142,8 @@ components as (
         customer_unique_id,
         status,
         is_canceled,
+        has_items,
+        has_sale,
         channel,
         is_new_customer,
 
