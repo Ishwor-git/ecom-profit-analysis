@@ -64,3 +64,37 @@ models:
         description: "profit ÷ revenue. Re-aggregate as sum(profit) ÷ sum(revenue), not avg(margin_pct)."
       - name: return_rate
         description: "refunded_units ÷ delivered_units. Re-aggregate from the parts, not by averaging."
+
+  - name: fct_channel_daily
+    description: >
+      One row per channel × day (all 5 channels, full date grid). Spend and
+      platform numbers are SIMULATED; orders and revenue come from fct_order_profit.
+      Ratios are null when their denominator is 0; re-aggregate them from the parts.
+    columns:
+      - name: channel_date_key
+        description: "Primary key: channel-YYYY-MM-DD."
+        data_tests:
+          - unique
+          - not_null
+      - name: channel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Meta, Google, TikTok, Email, Organic]
+      - name: date
+        data_tests:
+          - not_null
+      - name: spend
+        data_tests:
+          - not_null
+      - name: true_roas
+        description: "revenue ÷ spend (gross revenue of attributed orders)."
+      - name: platform_roas
+        description: "platform_revenue ÷ spend (what the ad platform claims)."
+      - name: profit_roas
+        description: "contribution_margin ÷ spend. Below 1.0 = the channel loses money."
+      - name: cac
+        description: "spend ÷ new_customers."
+      - name: break_even_roas
+        description: "revenue ÷ contribution_margin: the true ROAS needed to cover costs. Null if margin <= 0."

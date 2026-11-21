@@ -57,11 +57,11 @@ Each model ships with its tests and a `dbt build --select <model>+` run.
 
 - [x] **(owner)** fct_order_profit (written by Claude at owner's request, 2026-11-21)
 - [x] **(owner)** fct_product_profit (written by Claude at owner's request, 2026-11-21)
-- [ ] **(owner)** fct_channel_daily
+- [x] **(owner)** fct_channel_daily (written by Claude at owner's request, 2026-11-22)
 - [ ] **(owner)** fct_daily_summary
 - [ ] Singular test: sum of `fct_daily_summary.revenue` = sum of `fct_order_profit.gross_revenue`
 - [ ] Singular test: no order appears in more than one channel
-- [ ] `accepted_values` test on channel
+- [x] `accepted_values` test on channel (in `stg_order_channel`, `stg_ad_spend`, `fct_order_profit`)
 
 **Done when:** a full `dbt build` is green.
 

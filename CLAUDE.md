@@ -139,6 +139,14 @@ Canceled and unavailable orders are excluded from revenue in marts but kept in s
   - Allocated: discounts and payment fees split across an order's lines by each line's share of the order's product price.
 - **Ratios** also store their parts (e.g. delivered/refunded units) so Looker Studio can re-aggregate correctly.
 
+### fct_channel_daily decisions (owner, 2026-11-22)
+
+- **Channels**: all 5 (Meta, Google, TikTok, Email, Organic), full channel × day grid; days without orders are zero rows. Email/Organic have spend 0, so their ROAS and CAC are null.
+- **True ROAS** uses gross revenue (price + freight, before refunds/discounts), like-for-like with simulated platform revenue.
+- **Orders** = orders with a sale (`has_sale`); new customers = `is_new_customer`.
+- **Break-even ROAS** (revenue ÷ contribution margin) is included as a column.
+- **Ratios** also store their parts (spend, revenue, margin, platform revenue, new customers).
+
 ## Commands
 
 ```
