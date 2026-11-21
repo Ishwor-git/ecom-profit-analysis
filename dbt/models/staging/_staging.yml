@@ -102,3 +102,24 @@ models:
         description: "What the platform claims (over-counts true orders)."
       - name: platform_revenue_usd
         description: "What the platform claims as revenue, converted to USD."
+
+  - name: stg_shipping_costs
+    description: "SIMULATED. One row per order that has items: true shipping cost. Money in USD."
+    columns:
+      - name: order_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: freight_usd
+        description: "Freight charged to the customer (order total)."
+        data_tests:
+          - not_null
+      - name: shipping_cost_usd
+        description: "What shipping really cost the store = freight × cost_factor."
+        data_tests:
+          - not_null
