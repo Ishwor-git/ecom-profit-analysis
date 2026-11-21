@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: "One row per order (all statuses). customer_unique_id = the real person."
+    columns:
+      - name: order_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        description: "The real customer (customer_id changes with every order)."
+        data_tests:
+          - not_null
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [delivered, shipped, canceled, unavailable, invoiced, processing, created, approved]
+      - name: is_canceled
+        description: "True for canceled or unavailable: excluded from revenue in marts."
+      - name: order_date
+        description: "Calendar date of purchase (from order_purchase_timestamp)."
+        data_tests:
+          - not_null
