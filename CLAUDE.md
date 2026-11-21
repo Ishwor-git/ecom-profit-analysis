@@ -90,6 +90,10 @@ Do not tune parameters to produce a particular result. Findings must come from t
 | staging | stg_order_items | order line | order_id, product_id, category, price_usd, freight_usd, cogs_usd |
 | staging | stg_payments | order | order_id, paid_usd, voucher_usd |
 | staging | stg_ad_spend | channel × day | date, channel, spend_usd, platform_conversions, platform_revenue_usd |
+| staging | stg_shipping_costs | order | order_id, freight_usd, shipping_cost_usd |
+| staging | stg_returns | delivered order | order_id, is_refunded, refund_share, review_score |
+| staging | stg_order_channel | order | order_id, channel |
+| staging | stg_fee_rules | single row | pct_fee, fixed_fee_usd |
 | marts | fct_order_profit | order | gross_revenue, discounts, cogs, shipping_cost, payment_fees, refunds, contribution_margin, channel, is_new_customer |
 | marts | fct_product_profit | product × month | units, revenue, cogs, refunds, shipping_subsidy, profit, margin_pct, return_rate |
 | marts | fct_channel_daily | channel × day | spend, orders, new_customers, revenue, contribution_margin, true_roas, platform_roas, profit_roas, cac |

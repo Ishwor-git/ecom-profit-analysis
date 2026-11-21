@@ -46,6 +46,10 @@ Each model ships with its tests and a `dbt build --select <model>+` run.
 - [ ] stg_order_items
 - [ ] stg_payments
 - [ ] stg_ad_spend
+- [ ] stg_shipping_costs
+- [ ] stg_returns
+- [ ] stg_order_channel
+- [ ] stg_fee_rules
 
 **Done when:** all staging tests pass (`unique` + `not_null` keys, `accepted_values` on status).
 
