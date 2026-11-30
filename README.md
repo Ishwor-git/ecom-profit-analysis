@@ -112,7 +112,58 @@ cd dbt && dbt build
 
 ## Findings
 
-To be added once the dashboard is built. Each finding will say whether it rests on real Olist data or on simulated inputs.
+Period: **Jan 2017 – Aug 2018**, the 20 complete months. Sep–Dec 2016 and Sep 2018 have too few orders to count as full months.
+
+Each finding is tagged by what it rests on:
+
+- **[Real]** comes from Olist data only.
+- **[Simulated]** depends on the simulated cost, return, channel or ad-spend layer. It shows what the dashboard can detect, not Olist's true economics.
+
+### 1. Am I making money each month after ads and all costs?
+
+- **[Simulated]** Yes, in all 20 months. Profit after ads totals **$552.5K** on **$4.56M** gross sales and **$682.3K** ad spend. The weakest month is Jan 2017 at $5.6K; the strongest is May 2018 at $47.4K.
+- **[Real]** Orders grew from **787** in Jan 2017 to a peak of **7,421** in Nov 2017, then held at roughly 6–7K a month through 2018.
+- **[Real]** Repeat buying is rare: **94,693 of 97,905** orders (97%) were a customer's first order with a sale.
+
+### 2. Which products make profit, not just revenue?
+
+- **[Simulated]** The biggest seller is not the most profitable. health_beauty has the most revenue (**$364K**) but ranks **3rd in profit**, keeping only **24.3%** of its sales. watches_gifts ($347K revenue, 35.2% margin) earns the most profit at **$122K**.
+- **[Simulated]** Three of the five biggest categories (health_beauty, bed_bath_table, computers_accessories) keep only **22–24%** of each sale. Others such as auto (44.3%) and sports_leisure (41.7%) keep almost twice as much.
+- **[Simulated]** No category loses money over the period. The margin gap comes mostly from product cost (COGS). COGS is a random 35–65% per category in the simulation, so these rankings show the method, not real Olist margins.
+
+### 3. Which ad channel really pays back vs. what the platform claims?
+
+| Channel | Spend | Platform ROAS | True ROAS | Profit ROAS |
+| --- | --- | --- | --- | --- |
+| Meta | $331K | 6.19 | 4.13 | 1.11 |
+| Google | $221K | 6.15 | 5.12 | 1.41 |
+| TikTok | $130K | 5.26 | 3.51 | **0.95** |
+
+- **[Simulated]** Meta and Google report almost the same ROAS (6.2), but Google really returns about **25% more** revenue per dollar (5.12 vs. 4.13).
+- **[Simulated]** TikTok reports 5.3× but returns **$0.95 of margin per $1** spent, so it loses money. It is below break-even in **13 of 20 months**. Google is above break-even in all 20, and Meta hovers just above it.
+- **Caveat:** the platform over-count factors (1.5× / 1.2× / 1.5×) and the cost per order ($11 / $9 / $13) are assumptions in `config.yaml`. TikTok's assumed $13 per order is close to the average order's ~$13 margin, so its break-even result follows largely from that choice. The finding shows how the dashboard exposes an unprofitable channel. It is not evidence about TikTok itself.
+
+### 4. How much can I afford to pay to acquire a customer?
+
+- **[Simulated]** About **$13**, the contribution margin of an average new customer. It is almost the same for every channel ($12.89–$13.15) and nearly equal to first-order margin, because few customers buy again.
+- **[Simulated]** CAC is **$9.35** for Google, **$11.61** for Meta and **$13.65** for TikTok, the only channel above the limit.
+
+### 5. Where is margin leaking?
+
+Of every $1 of gross sales (product price + freight):
+
+| Cost | Share | Based on |
+| --- | --- | --- |
+| COGS | 44.9% | Simulated |
+| Shipping cost | 17.1% | Simulated (on real freight) |
+| Refunds | 5.3% | Simulated (driven partly by real review scores) |
+| Payment fees | 3.5% | Simulated rule on real payments |
+| Discounts (vouchers) | 2.2% | **Real** |
+| **Contribution margin** | **27.1%** | |
+
+- **[Simulated]** Most shipping cost is passed on to customers as freight. The real leak is the **shipping subsidy**, shipping cost above freight charged, which is **$129.8K (2.8% of sales)**.
+- **[Simulated]** After product cost, **refunds are the largest leak (5.3%)**, ahead of fees, the shipping subsidy and discounts. They are concentrated in a few categories: office_furniture refunds **10.8%** of delivered items and computers_accessories **9.2%**, against 4.0% for sports_leisure. Return rates follow real review scores (bad reviews triple the odds of a refund), so the ranking partly reflects real customer dissatisfaction.
+- **[Real]** Discounts are small: vouchers make up **2.2%** of sales.
 
 ## Limitations
 
